@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教材比對資料庫（等級比對）</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      background: #f7f5f0;
+      color: #1f2421;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e3dfd7;
+      border-radius: 14px;
+      padding: 1.75rem;
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    label { display: block; font-weight: 600; margin: 1rem 0 0.35rem; }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 0.65rem;
+      border: 1px solid #cfc8bc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 1rem;
+      background: #9e2a2b;
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .panel {
+      background: #f4f2ec;
+      border: 1px solid #e3dfd7;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin-top: 1rem;
+    }
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin: 0.2rem;
+      background: #fff;
+      border: 1px solid #d6d0c4;
+    }
+    .ref-links a {
+      display: inline-block;
+      margin-right: 1rem;
+      margin-top: 0.4rem;
+      color: #9e2a2b;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .ref-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>教材比對資料庫（等級比對）</h1>
+    <p style="color:#5c6660;margin-top:0;">輸入課文或生詞清單，快速檢視詞彙程度分級參考，並提供官方等級查詢與比對入口。</p>
+
+    <label for="inputText">輸入課文或目標生詞</label>
+    <textarea id="inputText">今天我去學校安排下週的課程，順便提醒同學記得帶課本，沒想到路上反而遇到塞車。</textarea>
+
+    <button type="button" onclick="analyzeText()">開始等級比對</button>
+
+    <div class="panel">
+      <strong>比對結果摘要</strong>
+      <p id="summary" style="margin:0.4rem 0 0;"></p>
+      <div id="tokenList" style="margin-top:0.6rem;"></div>
+    </div>
+
+    <div class="panel ref-links">
+      <strong>官方等級標準與查詢參考</strong><br />
+      <a href="https://l2.naer.edu.tw/" target="_blank" rel="noopener noreferrer">國家教育研究院華語文資源／等級參考入口</a>
+      <a href="https://www.sc-top.org.tw/" target="_blank" rel="noopener noreferrer">華語文能力測驗（TOCFL）官網</a>
+    </div>
+  </div>
+
+  <script>
+    const levelDict = {
+      "今天": "基礎", "去": "基礎", "學校": "基礎", "同學": "基礎", "課本": "基礎", "路上": "基礎", "遇到": "基礎",
+      "安排": "進階", "課程": "進階", "順便": "進階", "提醒": "進階", "記得": "進階", "沒想到": "進階", "反而": "進階", "塞車": "進階"
+    };
+
+    function analyzeText() {
+      const text = document.getElementById("inputText").value.trim();
+      const matched = [];
+      Object.keys(levelDict).forEach(word => {
+        if (text.includes(word)) {
+          matched.push({ word, level: levelDict[word] });
+        }
+      });
+
+      const basicCount = matched.filter(m => m.level === "基礎").length;
+      const advCount = matched.filter(m => m.level === "進階").length;
+
+      document.getElementById("summary").textContent =
+        `共比對出 ${matched.length} 個常見詞彙（基礎參考：${basicCount} 個、進階參考：${advCount} 個）。建議搭配官方詞表與課程大綱做最終分級確認。`;
+
+      const container = document.getElementById("tokenList");
+      container.innerHTML = matched.length
+        ? matched.map(m => `<span class="tag">${m.word}｜${m.level}</span>`).join("")
+        : `<span style="color:#5c6660;">目前範例詞庫未命中特定詞彙，請點擊下方連結前往官方等級查詢平台核對。</span>`;
+    }
+
+    analyzeText();
+  </script>
+</body>
+</html>
